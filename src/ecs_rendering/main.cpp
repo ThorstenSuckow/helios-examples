@@ -123,9 +123,6 @@ int main() {
     CubeShader.add<UniformMappingsComponent<UniformScope::Material>>(
         UniformMapping{.semantics = UniformSemantics::MaterialBaseColor, .name = "color"}
     );
-    CubeShader.add<UniformMappingsComponent<UniformScope::Draw>>(
-        UniformMapping{.semantics = UniformSemantics::ModelMatrix, .name = "modelMatrix"}
-    );
 
      CubeShader.add<VertexAttributeMappingsComponent>(
         VertexAttributeMappings(VertexAttributeMapping{
@@ -143,27 +140,13 @@ int main() {
     auto CubeMesh = gameWorld.add<MeshHandle>();
     CubeMesh.add<MeshDataComponent>(Triangle::meshData());
     CubeMesh.add<MeshUploadRequestComponent>();
-    CubeMesh.add<VertexAttributeLayoutsComponent>(
-        VertexAttributeLayouts(VertexAttributeLayout{
-            .attribute = VertexAttribute{
-                .semantics = VertexAttributeSemantics::Position,
-                .type = VertexAttributeType::Vec3f
-            },
-            .inputRate = VertexInputRate::PerVertex,
-            .stride = sizeof(Vertex),
-            .offset = offsetof(Vertex, position)
-        }, VertexAttributeLayout{
-            .attribute = VertexAttribute{
-                .semantics = VertexAttributeSemantics::InstancedModelMatrix,
-                .type = VertexAttributeType::Mat4f
-            },
-            .inputRate = VertexInputRate::PerInstance,
-            .stride = sizeof(InstanceData),
-            .offset = offsetof(InstanceData, modelMatrix),
-            .divisor = 1
+    CubeMesh.add<VertexBufferLayoutComponent>(VertexBufferLayout::from<Vertex>());
 
-        })
-    );
+    auto CubeVertexInput = gameWorld.add<VertexInputHandle>();
+    CubeVertexInput.add<MeshBindingComponent<DefaultRenderHandles>>(CubeMesh.handle());
+    CubeVertexInput.add<ShaderBindingComponent<DefaultRenderHandles>>(CubeShader.handle());
+    CubeVertexInput.add<InstanceDataLayoutComponent>(VertexBufferLayout::from<InstanceData>());
+
 
     auto CubeMaterial = gameWorld.add<MaterialHandle>();
     CubeMaterial.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Red);
@@ -194,7 +177,7 @@ int main() {
 
             cube.add<TransformComponent<World>>(1.0F);
             cube.add<DefaultRenderPrototypeComponent<Instanced>>(
-                CubeShader.handle(), CubeMaterial.handle(), CubeMesh.handle()
+                CubeVertexInput.handle(), CubeMaterial.handle()
             );
         }
     }
@@ -283,6 +266,7 @@ int main() {
                 Sequential<
                     MeshUploadSystem<MeshHandle>,
                     ShaderCompileSystem<ShaderHandle>,
+                    vertexInput::systems::VertexInputSetupSystem<VertexInputHandle>(),
                     DefaultWarmupDoneSystem
                 >
             >()
@@ -332,7 +316,6 @@ int main() {
             // this will produce render commands after scenes have been culled according to
             // their active viewports
             .add(
-                VertexAttributeConfigurationSystem<GameObjectHandle, Instanced, DefaultRenderHandles>(),
                 DefaultSceneMemberVisibilitySystem<
                     GameObjectHandle, Instanced, AABBCullingStrategy<GameObjectHandle>
                 >(AABBCullingStrategy<GameObjectHandle>())

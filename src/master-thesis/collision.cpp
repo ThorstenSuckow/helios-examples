@@ -43,7 +43,7 @@ int main() {
     constexpr float WINDOW_ASPECT_RATIO_NUMER = 16.0F;
     constexpr float WINDOW_ASPECT_RATIO_DENOM = 9.0F;
 
-    constexpr int OBJECTS_PER_AXIS = 317;
+    constexpr int OBJECTS_PER_AXIS = 300;
     constexpr auto BORDER_SCALE = vec3f{1.0F, 1.0F, 1.0F};
     constexpr int DISTANCE_BETWEEN_OBJECTS = 2;
     constexpr int CREATE_PARTICLES = 2;
@@ -243,6 +243,24 @@ int main() {
             bndLeft.template add<helios::physics::collision::components::CollisionComponent>();
             bndLeft.template add<BoundsComponent<World>>();
             bndLeft.template add<TransformComponent<World>>(1.0F);
+
+            // boundaries are static: compute world transform and world bounds once at creation
+            const auto boundsLocal = bndLeft.template get<BoundsComponent<Local>>();
+            const auto localRotation = bndLeft.template get<Rotation3DComponent<Local>>();
+            const auto localPosition = bndLeft.template get<Position3DComponent<Local>>();
+            const auto worldTransform = bndLeft.template get<TransformComponent<World>>();
+            const auto worldBounds = bndLeft.template get<BoundsComponent<World>>();
+
+            worldTransform->setValue(
+                localRotation->value()
+                    .rotationMatrix()
+                    .withScaling(helios::math::vec3f{
+                        static_cast<float>(AXIS_LENGTH), BORDER_SCALE[1], BORDER_SCALE[2]
+                    })
+                    .withTranslation(localPosition->value())
+            );
+            worldBounds->setValue(boundsLocal->value().applyTransform(worldTransform->value()));
+
             bndLeft.template add<DefaultRenderPrototypeComponent<Instanced>>(
                 CubeShader.handle(), BoundaryMaterial.handle(), BoundaryMesh.handle()
             );
@@ -341,6 +359,7 @@ int main() {
     auto fpsMetrics = FpsMetrics();
     auto framePacer = FramePacer();
     framePacer.setTargetFps(0.0F);
+    framePacer.setFixedDeltaTime(1.0F / 60.0F);
     FrameTiming frameTiming{};
 
     auto* menu = new MainMenuWidget();
@@ -437,14 +456,10 @@ int main() {
                     PerspectiveCameraUpdateSystem<CameraHandle>
                 >,
                 Sequential<
-                    MotionIntegrationSystem<GameObjectHandle>,
-                    WorldTransformSystem<GameObjectHandle>,
-                    WorldBoundsUpdateSystem<GameObjectHandle>
+                    BetaSystem<GameObjectHandle>
                 >,
                 Sequential<
-                    MotionIntegrationSystem<ParticleHandle>,
-                    WorldTransformSystem<ParticleHandle>,
-                    WorldBoundsUpdateSystem<ParticleHandle>
+                    BetaSystem<ParticleHandle>
                 >
             >()
             .add(

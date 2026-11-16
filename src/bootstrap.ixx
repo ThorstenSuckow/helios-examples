@@ -86,6 +86,9 @@ using ParticleHandle = helios::ecs::common::types::EntityHandle<ParticleHandleDo
 struct CameraHandleDomain {};
 using CameraHandle = helios::ecs::common::types::EntityHandle<CameraHandleDomain>;
 
+struct VertexInputHandleDomain {};
+using VertexInputHandle = helios::ecs::common::types::EntityHandle<VertexInputHandleDomain>;
+
 template <typename... THandles>
 struct WorldFactory {
     static EntityWorld makeEcsWorld() {
@@ -105,7 +108,8 @@ using DefaultRenderHandles = helios::engine::rendering::RenderHandles<
     ShaderHandle,
     MaterialHandle,
     TextureHandle,
-    MeshHandle
+    MeshHandle,
+    VertexInputHandle
 >;
 
 using EngineWorldFactory = WorldFactory<
@@ -121,7 +125,8 @@ using EngineWorldFactory = WorldFactory<
     TextureHandle,
     ShaderHandle,
     MaterialHandle,
-    MeshHandle
+    MeshHandle,
+    VertexInputHandle
 >;
 
 using DefaultTimerManager = helios::engine::runtime::timing::TimerManager;

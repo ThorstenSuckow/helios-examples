@@ -99,7 +99,7 @@ int main() {
     // Window Setup
     // ========================================
     auto MainWindow = gameWorld.add<helios::engine::bootstrap::WindowHandle>();
-    MainWindow.add<WindowCreateRequestComponent<WindowHandle>>(WindowConfig{
+    MainWindow.add<WindowCreateRequestComponent>(WindowConfig{
         .title = "helios - Game of Life",
         .size = {SCREEN_WIDTH, SCREEN_HEIGHT},
         .aspectRatioNumer = WINDOW_ASPECT_RATIO_NUMER,
@@ -114,16 +114,16 @@ int main() {
     auto MainRenderTarget = gameWorld.add<helios::engine::bootstrap::RenderTargetHandle>();
     MainRenderTarget.add<OpenGLRenderTargetIdComponent<RenderTargetHandle>>(0);
     MainRenderTarget.trackDirty<Size2DComponent<RenderTargetHandle>>();
-    MainRenderTarget.add<ClearComponent<RenderTargetHandle>>(ClearFlags::Color);
-    MainRenderTarget.add<ColorComponent<RenderTargetHandle>>(helios::engine::rendering::common::types::Colors::Black);
+    MainRenderTarget.add<ClearComponent>(ClearFlags::Color);
+    MainRenderTarget.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Black);
 
     auto MainViewport = gameWorld.add<ViewportHandle>();
     MainViewport.add<DebugNameComponent<ViewportHandle>>("MainViewport");
-    MainViewport.add<ClearComponent<ViewportHandle>>(ClearFlags::Color);
-    MainViewport.add<ColorComponent<ViewportHandle>>(helios::engine::rendering::common::types::Colors::Black);
+    MainViewport.add<ClearComponent>(ClearFlags::Color);
+    MainViewport.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Black);
     // RenderTarget : Viewport (1:N)
     MainViewport.add<DefaultRenderTargetBindingComponent<ViewportHandle>>(MainRenderTarget);
-    MainViewport.add<RectComponent<ViewportHandle>>(helios::math::vec4f{0.0F, 0.0F, 1.0F, 1.0F});
+    MainViewport.add<RectComponent>(helios::math::vec4f{0.0F, 0.0F, 1.0F, 1.0F});
 
     auto MainScene = gameWorld.add<SceneHandle>();
     MainWindow.add<DefaultRenderTargetBindingComponent<WindowHandle>>(MainRenderTarget);
@@ -133,19 +133,19 @@ int main() {
 
     auto MainCamera = gameWorld.add<CameraHandle>();
     MainCamera.add<DebugNameComponent<CameraHandle>>("MainCamera");
-    MainCamera.trackDirty<PerspectiveCameraComponent<CameraHandle>>(
+    MainCamera.trackDirty<PerspectiveCameraComponent>(
         helios::math::radians(90.0F), WINDOW_ASPECT_RATIO_NUMER / WINDOW_ASPECT_RATIO_DENOM
     );
-    MainCamera.trackDirty<ProjectionMatrixComponent<CameraHandle>>();
-    MainCamera.trackDirty<ViewMatrixComponent<CameraHandle>>();
-    MainCamera.trackDirty<YawPitchRollComponent<CameraHandle>>();
-    MainCamera.trackDirty<Rotation3DComponent<CameraHandle, Local>>();
-    MainCamera.trackDirty<TransformComponent<CameraHandle, World>>(1.0F);
-    MainCamera.trackDirty<Position3DComponent<CameraHandle, Local>>(0.0F, 0.0F, -50.0F);
+    MainCamera.trackDirty<ProjectionMatrixComponent>();
+    MainCamera.trackDirty<ViewMatrixComponent>();
+    MainCamera.trackDirty<YawPitchRollComponent>();
+    MainCamera.trackDirty<Rotation3DComponent<Local>>();
+    MainCamera.trackDirty<TransformComponent<World>>(1.0F);
+    MainCamera.trackDirty<Position3DComponent<Local>>(0.0F, 0.0F, -50.0F);
 
     // camera does not need a scene binding, since there is no camera selection
     // using scenes. The SceneMemberVisibilitySystem will directly use the Viewport's mapping
-    // MainCamera.add<SceneBindingComponent<CameraHandle>>(MainScene);
+    // MainCamera.add<SceneBindingComponent>(MainScene);
     MainViewport.add<DefaultCameraBindingComponent<ViewportHandle>>(MainCamera);
 
     // ========================================
@@ -154,26 +154,26 @@ int main() {
 
     // Texture Setup
     auto ParticleShader = gameWorld.add<ShaderHandle>();
-    ParticleShader.add<ShaderSourceComponent<ShaderHandle>>(
+    ParticleShader.add<ShaderSourceComponent>(
         "./resources/shader/particle.vert", "./resources/shader/particle.frag"
     );
-    ParticleShader.add<UniformMappingsComponent<ShaderHandle, UniformScope::Pass>>(
+    ParticleShader.add<UniformMappingsComponent<UniformScope::Pass>>(
         UniformMapping{.semantics = UniformSemantics::ProjectionMatrix, .name = "projectionMatrix"},
         UniformMapping{.semantics = UniformSemantics::ViewMatrix, .name = "viewMatrix"}
     );
-    ParticleShader.add<UniformMappingsComponent<ShaderHandle, UniformScope::Material>>(
+    ParticleShader.add<UniformMappingsComponent<UniformScope::Material>>(
         UniformMapping{.semantics = UniformSemantics::MaterialBaseColor, .name = "color"}
     );
 
     // define Texture Entity
     auto ParticleTexture = gameWorld.add<TextureHandle>();
-    ParticleTexture.add<TextureSourceComponent<TextureHandle>>("./resources/textures/particle.png");
+    ParticleTexture.add<TextureSourceComponent>("./resources/textures/particle.png");
 
     // TextureObject uses a Rect
     auto ParticleMesh = gameWorld.add<MeshHandle>();
-    ParticleMesh.add<MeshDataComponent<MeshHandle>>(Rect::meshData());
-    ParticleMesh.add<MeshUploadRequestComponent<MeshHandle>>();
-    ParticleMesh.add<VertexAttributeLayoutComponent<MeshHandle, PerVertex>>(
+    ParticleMesh.add<MeshDataComponent>(Rect::meshData());
+    ParticleMesh.add<MeshUploadRequestComponent>();
+    ParticleMesh.add<VertexAttributeLayoutComponent<PerVertex>>(
         VertexAttributeLayout{
             .attribute =
                 VertexAttribute{.semantics = VertexAttributeSemantics::Position, .type = VertexAttributeType::Vec3f},
@@ -194,7 +194,7 @@ int main() {
         }
     );
 
-    ParticleMesh.add<VertexAttributeLayoutComponent<MeshHandle, PerInstance>>(
+    ParticleMesh.add<VertexAttributeLayoutComponent<PerInstance>>(
         VertexAttributeLayout{
             .attribute =
                 VertexAttribute{
@@ -218,7 +218,7 @@ int main() {
     );
 
     auto ParticleMaterial = gameWorld.add<MaterialHandle>();
-    ParticleMaterial.add<ColorComponent<MaterialHandle>>(helios::engine::rendering::common::types::Colors::Blue);
+    ParticleMaterial.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Blue);
 
     // ========================================
     // Entity Setup
@@ -228,27 +228,27 @@ int main() {
 
     auto ParticlePrefab = demoPool.prefabEditor<ParticleHandle>();
     ParticlePrefab.add<DefaultSceneMemberComponent<ParticleHandle>>(MainScene);
-    ParticlePrefab.add<EntityPoolKeyComponent<ParticleHandle>>(demoPoolKey);
-    ParticlePrefab.trackDirty<BoundsComponent<ParticleHandle, Local>>(Rect::boundsData());
-    ParticlePrefab.trackDirty<BoundsComponent<ParticleHandle, World>>();
+    ParticlePrefab.add<EntityPoolKeyComponent>(demoPoolKey);
+    ParticlePrefab.trackDirty<BoundsComponent<Local>>(Rect::boundsData());
+    ParticlePrefab.trackDirty<BoundsComponent<World>>();
     ParticlePrefab.trackDirty<Velocity3DComponent<ParticleHandle, Local>>();
-    ParticlePrefab.trackDirty<LifetimeComponent<ParticleHandle>>(4.0F);
-    ParticlePrefab.trackDirty<Rotation3DComponent<ParticleHandle, Local>>();
-    ParticlePrefab.trackDirty<Position3DComponent<ParticleHandle, Local>>(1.0F, 0.0F, 0.0F);
-    ParticlePrefab.trackDirty<Position3DComponent<ParticleHandle, World>>(0.0F, 0.0F, 0.0F);
-    ParticlePrefab.trackDirty<TransformComponent<ParticleHandle, World>>(1.0F);
+    ParticlePrefab.trackDirty<LifetimeComponent>(4.0F);
+    ParticlePrefab.trackDirty<Rotation3DComponent<Local>>();
+    ParticlePrefab.trackDirty<Position3DComponent<Local>>(1.0F, 0.0F, 0.0F);
+    ParticlePrefab.trackDirty<Position3DComponent<World>>(0.0F, 0.0F, 0.0F);
+    ParticlePrefab.trackDirty<TransformComponent<World>>(1.0F);
     ParticlePrefab.add<DefaultRenderPrototypeComponent<ParticleHandle, Instanced>>(
         ParticleShader.handle(), ParticleMaterial.handle(), ParticleMesh.handle(), ParticleTexture.handle()
     );
     auto prefabRequestCmp = gameWorld.add<ParticleHandle>();
-    prefabRequestCmp.add<PrefabEntityPoolRequestComponent<ParticleHandle>>(10);
-    prefabRequestCmp.add<EntityPoolKeyComponent<ParticleHandle>>(demoPoolKey);
+    prefabRequestCmp.add<PrefabEntityPoolRequestComponent>(10);
+    prefabRequestCmp.add<EntityPoolKeyComponent>(demoPoolKey);
 
     auto DEMO_SPAWN_POLICY_KEY = gameWorld.resource<SpawnPolicyRegistry>().add<RadialSpawnPolicy<ParticleHandle>>();
 
     auto ParticleEmitter = gameWorld.add<ParticleHandle>(true);
-    ParticleEmitter.add<Position3DComponent<ParticleHandle, Local>>(0.0F, 0.0F, 0.0F);
-    ParticleEmitter.add<SpawnRequestComponent<ParticleHandle>>(demoPoolKey, DEMO_SPAWN_POLICY_KEY, 10);
+    ParticleEmitter.add<Position3DComponent<Local>>(0.0F, 0.0F, 0.0F);
+    ParticleEmitter.add<SpawnRequestComponent>(demoPoolKey, DEMO_SPAWN_POLICY_KEY, 10);
     ParticleEmitter.add<DefaultSceneMemberComponent<ParticleHandle>>(MainScene);
 
     // ----------------------------------------
@@ -259,7 +259,7 @@ int main() {
     auto fpsMetrics = FpsMetrics();
     auto framePacer = FramePacer();
     framePacer.setTargetFps(0.0F);
-    FrameStats frameStats{};
+    FrameTiming frameTiming{};
 
     auto* menu = new MainMenuWidget();
     auto* fpsWidget = new FpsWidget(&fpsMetrics, &framePacer);
@@ -326,8 +326,13 @@ int main() {
 
         .addSystem([&](EcsWorld& ecsWorld,
                        helios::ecs::command::TypedCommandBuffer<SpawnCommand<ParticleHandle>>& cmdBuffer) {
-            for (auto [entity, requestComponent] :
-                 ecsWorld.view<ParticleHandle, SpawnRequestComponent<ParticleHandle>>().withActive()) {
+            auto spawnQuery = Query<
+                ReadSet<SpawnRequestComponent>,
+                WriteSet<>,
+                Filter<IsActive>
+            >{&ecsWorld.entityManager<ParticleHandle>()};
+
+            for (auto [entity, requestComponent] : spawnQuery) {
                 cmdBuffer.add<SpawnCommand<ParticleHandle>>(
                     entity.handle(),
                     requestComponent->entityPoolKey,
@@ -335,7 +340,7 @@ int main() {
                     requestComponent->amount
                 );
 
-                entity.remove<SpawnRequestComponent<ParticleHandle>>();
+                entity.remove<SpawnRequestComponent>();
             }
         })
         .executeCommands<SpawnManager<ParticleHandle>>()
@@ -366,7 +371,7 @@ int main() {
         )
         .addSystem([&](EntityManager<ParticleHandle>& entityManager,
                        DefaultSceneMemberVisibilityRegistry<ParticleHandle, Instanced>& visibilityRegistry) {
-            auto* lifetimeSparseSet = entityManager.sparseSet<LifetimeComponent<ParticleHandle>>();
+            auto* lifetimeSparseSet = entityManager.sparseSet<LifetimeComponent>();
             visibilityRegistry.forEachVisibleMember([&lifetimeSparseSet = *lifetimeSparseSet](auto& visibleContext) {
                 if (auto* cmp = lifetimeSparseSet.get(visibleContext.memberHandle.entityId())) {
                     visibleContext.normalizedAge = cmp->value() / cmp->lifetime();
@@ -386,10 +391,13 @@ int main() {
         .addSystem([&](EcsWorld& ecsWorld,
                        UpdateContext& updateContext,
                        helios::ecs::command::TypedCommandBuffer<ReleaseEntityCommand<ParticleHandle>>& cmdBuffer) {
-            for (auto [entity, lcc, keyCmp] :
-                 ecsWorld
-                     .view<ParticleHandle, LifetimeComponent<ParticleHandle>, EntityPoolKeyComponent<ParticleHandle>>()
-                     .withActive()) {
+            auto lifetimeQuery = Query<
+                ReadSet<LifetimeComponent, EntityPoolKeyComponent>,
+                WriteSet<LifetimeComponent>,
+                Filter<IsActive>
+            >{&ecsWorld.entityManager<ParticleHandle>()};
+
+            for (auto [entity, lcc, keyCmp] : lifetimeQuery) {
 
                 lcc->tick(updateContext.deltaTime());
 
@@ -428,9 +436,9 @@ int main() {
         // Frame Synchronization is now done via GLFWSwapBuffersSystems
         gameLoop.update(DELTA_TIME, inputSnapshot); // inputSnapshot, viewportSnapshots);;
 
-        frameStats = framePacer.sync();
-        fpsMetrics.addFrame(frameStats);
-        DELTA_TIME = frameStats.totalFrameTime;
+        frameTiming = framePacer.sync();
+        fpsMetrics.addFrame(frameTiming);
+        DELTA_TIME = frameTiming.totalFrameTime;
     }
 
     logger.info("Engine is now in State {0}", std::to_underlying(gameWorld.session().state<EngineState>()));
