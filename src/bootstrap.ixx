@@ -71,6 +71,12 @@ using TextureHandle = helios::ecs::common::types::EntityHandle<TextureHandleDoma
 struct ShaderHandleDomain {};
 using ShaderHandle = helios::ecs::common::types::EntityHandle<ShaderHandleDomain>;
 
+struct ShaderMappingDomain {};
+using ShaderMappingHandle = helios::ecs::common::types::EntityHandle<ShaderMappingDomain>;
+
+struct InstanceBufferLayoutDomain {};
+using InstanceBufferLayoutHandle = helios::ecs::common::types::EntityHandle<InstanceBufferLayoutDomain>;
+
 struct MaterialHandleDomain {};
 using MaterialHandle = helios::ecs::common::types::EntityHandle<MaterialHandleDomain>;
 
@@ -105,7 +111,9 @@ using DefaultRenderHandles = helios::engine::rendering::RenderHandles<
     ShaderHandle,
     MaterialHandle,
     TextureHandle,
-    MeshHandle
+    MeshHandle,
+    ShaderMappingHandle,
+    InstanceBufferLayoutHandle
 >;
 
 using EngineWorldFactory = WorldFactory<
@@ -121,7 +129,9 @@ using EngineWorldFactory = WorldFactory<
     TextureHandle,
     ShaderHandle,
     MaterialHandle,
-    MeshHandle
+    MeshHandle,
+    ShaderMappingHandle,
+    InstanceBufferLayoutHandle
 >;
 
 using DefaultTimerManager = helios::engine::runtime::timing::TimerManager;
@@ -129,7 +139,7 @@ using DefaultGLFWPlatformManager = helios::glfw::GLFWPlatformManager<WindowHandl
 using DefaultRenderManager =
     helios::engine::rendering::RenderManager<DefaultRenderHandles, ParticleHandle, GameObjectHandle>;
 using DefaultTextureUploadManager = helios::opengl::OpenGLTextureUploadManager<TextureHandle>;
-using DefaultMeshUploadManager = helios::opengl::OpenGLMeshUploadManager<MeshHandle>;
+using DefaultMeshUploadManager = helios::opengl::OpenGLMeshUploadManager<MeshHandle, DefaultRenderHandles>;
 using DefaultRenderTargetManager = helios::opengl::OpenGLRenderTargetManager<RenderTargetHandle>;
 using DefaultAssignRenderTargetIdSystem =
     helios::opengl::systems::OpenGLAssignRenderTargetIdSystem<WindowHandle, DefaultRenderHandles>;
