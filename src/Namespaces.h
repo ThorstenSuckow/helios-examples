@@ -21,6 +21,8 @@ using namespace helios::engine::rendering::mesh::types;
 using namespace helios::engine::rendering::shader::types;
 using namespace helios::engine::rendering::shader::components;
 using namespace helios::engine::rendering::shader::systems;
+using namespace helios::engine::rendering::vertexInput::types;
+using namespace helios::engine::rendering::vertexInput::components;
 using namespace helios::engine::rendering::texture;
 using namespace helios::engine::rendering::texture::components;
 using namespace helios::engine::rendering::texture::systems;
