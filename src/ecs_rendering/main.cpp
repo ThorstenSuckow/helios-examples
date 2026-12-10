@@ -163,7 +163,7 @@ int main() {
     InstancedCubeMesh.add<ShaderMappingBindingComponent<ShaderMappingHandle>>(defaultInstancedShaderMappings.handle());
 
     auto InstancedCubeMeshInstanceLayout = gameWorld.add<InstanceBufferLayoutHandle>();
-    InstancedCubeMeshInstanceLayout.add<InstanceBufferLayoutComponent>(InstanceBufferLayout::from<InstanceData>());
+    InstancedCubeMeshInstanceLayout.add<InstanceBufferLayoutComponent>(InstanceBufferLayout::from<DrawData>());
 
     auto CubeMaterial = gameWorld.add<MaterialHandle>();
     CubeMaterial.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Red);
@@ -193,7 +193,7 @@ int main() {
             cube.add<helios::physics::motion::components::Velocity3DComponent<Local>>();
 
             cube.add<TransformComponent<World>>(1.0F);
-            cube.add<DefaultRenderPrototypeComponent<Instanced>>(
+            cube.add<DefaultRenderPrototypeComponent>(
                 defaultInstancedShader.handle(),
                 CubeMaterial.handle(),
                 InstancedCubeMesh.handle()
@@ -214,7 +214,7 @@ int main() {
     singleDrawObject.add<Velocity3DComponent<Local>>();
 
     singleDrawObject.add<TransformComponent<World>>(1.0F);
-    singleDrawObject.add<DefaultRenderPrototypeComponent<NonInstanced>>(
+    singleDrawObject.add<DefaultRenderPrototypeComponent>(
             defaultShader.handle(),
             singleDrawMaterial.handle(),
             singleDrawMesh.handle()
@@ -258,7 +258,7 @@ int main() {
                                             auto memberContexts,
                                             const bool enable) {
         auto* renderPrototypeSet =
-            entityManager.sparseSet<DefaultRenderPrototypeComponent<Instanced>>();
+            entityManager.sparseSet<DefaultRenderPrototypeComponent>();
 
         auto handle = enable ? CubeMaterialOverride.handle() : CubeMaterial.handle();
         for (const auto member : memberContexts) {
@@ -266,7 +266,8 @@ int main() {
                 continue;
             }
 
-            if (auto* rpc = renderPrototypeSet->get(member.memberHandle.entityId())) {
+            if (auto* rpc = renderPrototypeSet->get(member.memberHandle.entityId());
+                rpc->instanceBufferLayoutHandle().isValid()) {
                 rpc->setMaterialHandle(handle);
             }
         }
@@ -354,22 +355,19 @@ int main() {
             // their active viewports
             .add(
                 DefaultSceneMemberVisibilitySystem<
-                    GameObjectHandle, Instanced, AABBCullingStrategy<GameObjectHandle>
-                >(AABBCullingStrategy<GameObjectHandle>()),
-                DefaultSceneMemberVisibilitySystem<
-                    GameObjectHandle, NonInstanced, AABBCullingStrategy<GameObjectHandle>
+                    GameObjectHandle, AABBCullingStrategy<GameObjectHandle>
                 >(AABBCullingStrategy<GameObjectHandle>())
             )
             .add(
                 [&](EntityManager<GameObjectHandle>& entityManager,
-                    DefaultSceneMemberVisibilityRegistry<GameObjectHandle, Instanced>& visibilityRegistry,
+                    DefaultSceneMemberVisibilityRegistry<GameObjectHandle>& visibilityRegistry,
                     ThreadPool& threadPool) {
                     const auto viewport = viewportTop.handle();
 
                     threadPool.runAndWait(2, [&](const std::size_t threadIndex) {
                         if (threadIndex == 0) {
                             enableMemberMaterialOverride(
-                                entityManager, visibilityRegistry.culledMembers(viewport), true
+                                entityManager, visibilityRegistry.culledMembers(viewport), threadIndex == 0
                             );
                         } else if (threadIndex == 1) {
                             enableMemberMaterialOverride(
@@ -380,8 +378,7 @@ int main() {
                 }
             )
             // consume the scenemember-registry
-            .add<DefaultSceneRenderSystem<GameObjectHandle, Instanced>>()
-            .add<DefaultSceneRenderSystem<GameObjectHandle, NonInstanced>>()
+            .add<DefaultSceneRenderSystem<GameObjectHandle>>()
         .endWith<DefaultRenderManager>()
 
         // POST

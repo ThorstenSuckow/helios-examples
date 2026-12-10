@@ -147,25 +147,23 @@ using DefaultShaderCompileManager = helios::opengl::OpenGLShaderCompileManager<S
 
 using DefaultWarmupDoneSystem = platform::lifecycle::systems::WarmupDoneSystem<DefaultRenderHandles>;
 
-template <typename TMemberHandle, typename TSubmissionMode>
+template <typename TMemberHandle>
 using DefaultSceneRenderSystem =
-    scene::systems::SceneRenderSystem<TMemberHandle, TSubmissionMode, DefaultRenderHandles>;
+    scene::systems::SceneRenderSystem<TMemberHandle, DefaultRenderHandles>;
 
-template <typename TMemberHandle, typename TSubmissionMode, typename TCullingStrategy>
+template <typename TMemberHandle, typename TCullingStrategy>
 using DefaultSceneMemberVisibilitySystem = scene::systems::SceneMemberVisibilitySystem<
     TMemberHandle,
-    TSubmissionMode,
     scene::AABBCullingStrategy<TMemberHandle>,
     DefaultRenderHandles
 >;
 
-template <typename TMemberHandle, typename TSubmissionMode>
+template <typename TMemberHandle>
 using DefaultSceneMemberVisibilityRegistry =
-    scene::SceneMemberVisibilityRegistry<TMemberHandle, TSubmissionMode, DefaultRenderHandles>;
+    scene::SceneMemberVisibilityRegistry<TMemberHandle, DefaultRenderHandles>;
 
-template <typename TSubmissionMode>
 using DefaultRenderPrototypeComponent =
-    rendering::common::components::RenderPrototypeComponent<TSubmissionMode, DefaultRenderHandles>;
+    rendering::common::components::RenderPrototypeComponent<DefaultRenderHandles>;
 
 using DefaultRenderTargetBindingComponent =
     helios::engine::rendering::common::components::RenderTargetBindingComponent<DefaultRenderHandles>;
