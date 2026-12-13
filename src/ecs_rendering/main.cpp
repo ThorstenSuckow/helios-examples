@@ -91,79 +91,15 @@ int main() {
     // +-----------------------
     // | Non-Instanced Rendering
     // +-----------------------
-    auto defaultShader = gameWorld.add<ShaderHandle>();
-    defaultShader.add<ShaderSourceComponent>("./resources/default.vert", "./resources/default.frag");
-    defaultShader.add<UniformMappingsComponent<UniformScope::Pass>>(
-        UniformMapping{.semantics = UniformSemantics::ProjectionMatrix, .name = "projectionMatrix"},
-        UniformMapping{.semantics = UniformSemantics::ViewMatrix, .name = "viewMatrix"}
-    );
-    defaultShader.add<UniformMappingsComponent<UniformScope::Draw>>(
-        UniformMapping{.semantics = UniformSemantics::ModelMatrix, .name = "modelMatrix"}
-    );
-    defaultShader.add<UniformMappingsComponent<UniformScope::Material>>(
-        UniformMapping{.semantics = UniformSemantics::MaterialBaseColor, .name = "color"}
-    );
-
-
-    auto defaultShaderMappings = gameWorld.add<ShaderMappingHandle>();
-    defaultShaderMappings.add<ShaderAttributeMappingsComponent>(
-        ShaderAttributeMappings(
-            ShaderAttributeMapping{
-                .semantics = vertexInput::types::VertexAttributeSemantics::Position,
-                .name = "position",
-                .location= 0
-            }
-    ));
-    defaultShader.add<ShaderMappingBindingComponent<ShaderMappingHandle>>(defaultShaderMappings.handle());
-
-
-    // single draw call dummy
-    auto singleDrawMesh = gameWorld.add<MeshHandle>();
-    singleDrawMesh.add<MeshDataComponent>(Cube::meshData());
-    singleDrawMesh.add<MeshUploadRequestComponent>();
-    singleDrawMesh.add<VertexBufferLayoutComponent>(VertexBufferLayout::from<Vertex>());
-    singleDrawMesh.add<ShaderMappingBindingComponent<ShaderMappingHandle>>(defaultShaderMappings.handle());
-
-    auto singleDrawMaterial = gameWorld.add<MaterialHandle>();
-    singleDrawMaterial.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Blue);
+    (void)factory.create<GameObjectHandle>()
+           .withMesh<Cube>()
+           .withMaterial({.color = Colors::Blue})
+           .inScene(mainScene)
+           .makeRenderable();
 
     // +-----------------------
     // | Instanced Rendering
     // +-----------------------
-    auto defaultInstancedShader = gameWorld.add<ShaderHandle>();
-    defaultInstancedShader.add<ShaderSourceComponent>("./resources/default_instanced.vert", "./resources/default.frag");
-    defaultInstancedShader.add<UniformMappingsComponent<UniformScope::Pass>>(
-        UniformMapping{.semantics = UniformSemantics::ProjectionMatrix, .name = "projectionMatrix"},
-        UniformMapping{.semantics = UniformSemantics::ViewMatrix, .name = "viewMatrix"}
-    );
-    defaultInstancedShader.add<UniformMappingsComponent<UniformScope::Material>>(
-        UniformMapping{.semantics = UniformSemantics::MaterialBaseColor, .name = "color"}
-    );
-
-    auto defaultInstancedShaderMappings = gameWorld.add<ShaderMappingHandle>();
-    defaultInstancedShaderMappings.add<ShaderAttributeMappingsComponent>(
-        ShaderAttributeMappings(
-            ShaderAttributeMapping{
-                .semantics = vertexInput::types::VertexAttributeSemantics::Position,
-                .name = "position",
-                .location= 0
-            },
-            ShaderAttributeMapping{
-                .semantics = vertexInput::types::VertexAttributeSemantics::InstancedModelMatrix,
-                .name = "modelMatrix",
-                .location= 4
-            }
-    ));
-    defaultInstancedShader.add<ShaderMappingBindingComponent<ShaderMappingHandle>>(defaultInstancedShaderMappings.handle());
-
-    auto InstancedCubeMesh = gameWorld.add<MeshHandle>();
-    InstancedCubeMesh.add<MeshDataComponent>(Triangle::meshData());
-    InstancedCubeMesh.add<MeshUploadRequestComponent>();
-    InstancedCubeMesh.add<VertexBufferLayoutComponent>(VertexBufferLayout::from<Vertex>());
-    InstancedCubeMesh.add<ShaderMappingBindingComponent<ShaderMappingHandle>>(defaultInstancedShaderMappings.handle());
-
-    auto InstancedCubeMeshInstanceLayout = gameWorld.add<InstanceBufferLayoutHandle>();
-    InstancedCubeMeshInstanceLayout.add<InstanceBufferLayoutComponent>(InstanceBufferLayout::from<DrawData>());
 
     auto CubeMaterial = gameWorld.add<MaterialHandle>();
     CubeMaterial.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Red);
@@ -171,54 +107,20 @@ int main() {
     auto CubeMaterialOverride = gameWorld.add<MaterialHandle>();
     CubeMaterialOverride.add<ColorComponent>(helios::engine::rendering::common::types::Colors::White);
 
-    // ========================================
-    // Entity Setup
-    // ========================================
-    // cubes
     for (int x = -OBJECT_COUNT / 2; x < OBJECT_COUNT / 2; x += OBJECT_DISTANCE) {
         for (int y = -OBJECT_COUNT / 2; y < OBJECT_COUNT / 2; y += OBJECT_DISTANCE) {
-            auto cube = gameWorld.add<GameObjectHandle>();
-            cube.add<DefaultSceneMemberComponent>(mainScene);
-            cube.add<BoundsComponent<Local>>(Triangle::boundsData());
-            cube.add<BoundsComponent<World>>();
-            cube.add<Rotation3DComponent<Local>>();
 
-            cube.add<Position3DComponent<Local>>(
-                static_cast<float>(x), static_cast<float>(y), 0.0F
-            );
-            cube.add<Position3DComponent<World>>(0.0F, 0.0F, 0.0F);
-            cube.add<helios::physics::motion::components::Velocity3DComponent<Intent>>(
-                randomVec3f(x * y).withZ(0.0F).normalize()
-            );
-            cube.add<helios::physics::motion::components::Velocity3DComponent<Local>>();
-
-            cube.add<TransformComponent<World>>(1.0F);
-            cube.add<DefaultRenderPrototypeComponent>(
-                defaultInstancedShader.handle(),
-                CubeMaterial.handle(),
-                InstancedCubeMesh.handle()
-            ).setInstanceBufferLayoutHandle(InstancedCubeMeshInstanceLayout.handle());
+            (void)factory.create<GameObjectHandle>()
+                .setPosition<Local>({static_cast<float>(x), static_cast<float>(y), 0.0F})
+                .setVelocity<Intent>(randomVec3f(x * y).withZ(0.0F).normalize())
+                .withMesh<Triangle>()
+                .withMaterial(CubeMaterial)
+                .withMotion()
+                .inScene(mainScene)
+                .makeRenderable(true);
         }
     }
 
-    auto singleDrawObject = gameWorld.add<GameObjectHandle>();
-    singleDrawObject.add<DefaultSceneMemberComponent>(mainScene);
-    singleDrawObject.add<BoundsComponent<Local>>(Cube::boundsData());
-    singleDrawObject.add<BoundsComponent<World>>();
-    singleDrawObject.add<Rotation3DComponent<Local>>();
-    singleDrawObject.add<Position3DComponent<Local>>(0.0F, 0.0F, 0.0F);
-    singleDrawObject.add<Position3DComponent<World>>(0.0F, 0.0F, 0.0F);
-    singleDrawObject.add<Velocity3DComponent<Intent>>(
-        0.0f, 0.0f, 0.0f
-    );
-    singleDrawObject.add<Velocity3DComponent<Local>>();
-
-    singleDrawObject.add<TransformComponent<World>>(1.0F);
-    singleDrawObject.add<DefaultRenderPrototypeComponent>(
-            defaultShader.handle(),
-            singleDrawMaterial.handle(),
-            singleDrawMesh.handle()
-    );
 
     // ----------------------------------------
     // ImGui and Debug Tooling
