@@ -49,18 +49,14 @@ int main() {
     auto factory = helios::engine::factory::Factory<DefaultRenderHandles>(gameWorld.ecsWorld());
 
     // ========================================
-    // Window Setup
+    // Window, Scene, camera and Viewport Setup
     // ========================================
-
-    auto MainWindow = factory.createWindow<WindowHandle>(
+    auto mainWindow = factory.createWindow<WindowHandle>(
         "helios - ECS Rendering Demo", SCREEN_WIDTH, SCREEN_HEIGHT
-    );
-    MainWindow.enforceAspectRatio(WINDOW_ASPECT_RATIO_NUMER, WINDOW_ASPECT_RATIO_DENOM)
-              .enableVSync(ENABLE_VSYNC);
+        )
+        .enforceAspectRatio(WINDOW_ASPECT_RATIO_NUMER, WINDOW_ASPECT_RATIO_DENOM)
+        .enableVSync(ENABLE_VSYNC);
 
-    // ========================================
-    // Scene, camera and Viewport Setup
-    // ========================================
     auto mainScene = factory.createScene();
 
     auto cameraTop = mainScene.addPerspectiveCamera(
@@ -81,14 +77,14 @@ int main() {
         )
         .setPosition<Local>({0.0F, 0.0F, -110.0F});
 
-    auto viewportTop = MainWindow.addViewport(
+    auto viewportTop = mainWindow.addViewport(
             {0.0F, .5f, 1.0F, 0.5F}
         )
         .setBackgroundColor(Colors::LightGray)
         .render(mainScene)
         .with(cameraTop);
 
-    MainWindow.addViewport(
+    mainWindow.addViewport(
             {0.0F, .0f, 1.0F, 0.5F}
         )
         .setBackgroundColor(Colors::Gray)
@@ -131,7 +127,7 @@ int main() {
     // ----------------------------------------
     // ImGui and Debug Tooling
     // ----------------------------------------
-    auto imguiBackend = ImGuiGlfwOpenGLBackend(MainWindow.handle(), gameWorld.ecsWorld());
+    auto imguiBackend = ImGuiGlfwOpenGLBackend(mainWindow.handle(), gameWorld.ecsWorld());
     auto imguiOverlay = ImGuiOverlay::forBackend(&imguiBackend);
     auto fpsMetrics = FpsMetrics();
     auto framePacer = FramePacer();
