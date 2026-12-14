@@ -42,8 +42,6 @@ int main() {
     // ==========================================================
     // Infrastructure init / GameWorld / GameLoop / InputManager
     // ==========================================================
-
-    helios::core::thread::JobSystem jobSystem{std::max(1U, std::thread::hardware_concurrency() - 1)};
     // gameworld
     auto engineRuntime = helios::engine::bootstrap::bootstrapGameWorld();
     auto& gameWorld = engineRuntime->gameWorld;
@@ -64,34 +62,44 @@ int main() {
     // Scene, camera and Viewport Setup
     // ========================================
     auto mainScene = factory.createScene();
+
     auto cameraTop = mainScene.addPerspectiveCamera(
-        radians(90.0F), WINDOW_ASPECT_RATIO_NUMER / (.5f * WINDOW_ASPECT_RATIO_DENOM)
-    );
-    cameraTop.setPosition<Local>(helios::math::vec3f{0.0F, 0.0F, -50.0F});
+            radians(90.0F),
+            WINDOW_ASPECT_RATIO_NUMER / (.5f * WINDOW_ASPECT_RATIO_DENOM)
+        )
+        .setPosition<Local>({0.0F, 0.0F, -50.0F});
+
+    mainScene.addPerspectiveCamera(
+            radians(90.0F),
+            WINDOW_ASPECT_RATIO_NUMER / (.5f * WINDOW_ASPECT_RATIO_DENOM)
+        )
+        .setPosition<Local>({0.0F, 0.0F, -50.0F});
 
     auto cameraBottom = mainScene.addPerspectiveCamera(
-        radians(90.0F), WINDOW_ASPECT_RATIO_NUMER / (.5f * WINDOW_ASPECT_RATIO_DENOM)
-    );
-    cameraBottom.setPosition<Local>(helios::math::vec3f{0.0F, 0.0F, -110.0F});
+            radians(90.0F),
+            WINDOW_ASPECT_RATIO_NUMER / (.5f * WINDOW_ASPECT_RATIO_DENOM)
+        )
+        .setPosition<Local>({0.0F, 0.0F, -110.0F});
 
-    auto viewportTop = MainWindow.addViewport(helios::math::vec4f{0.0F, .5f, 1.0F, 0.5F});
-    viewportTop.setBackgroundColor(Colors::LightGray);
+    auto viewportTop = MainWindow.addViewport(
+            {0.0F, .5f, 1.0F, 0.5F}
+        )
+        .setBackgroundColor(Colors::LightGray)
+        .render(mainScene)
+        .with(cameraTop);
 
-    auto viewportBottom = MainWindow.addViewport(helios::math::vec4f{0.0F, .0f, 1.0F, 0.5F});
-    viewportBottom.setBackgroundColor(Colors::Gray);
-
-    viewportTop.render(mainScene, cameraTop);
-    viewportBottom.render(mainScene, cameraBottom);
-
-    // ========================================
-    // Rendering Management setup
-    // ========================================
+    MainWindow.addViewport(
+            {0.0F, .0f, 1.0F, 0.5F}
+        )
+        .setBackgroundColor(Colors::Gray)
+        .render(mainScene)
+        .with(cameraBottom);
 
 
     // +-----------------------
     // | Non-Instanced Rendering
     // +-----------------------
-    (void)factory.create<GameObjectHandle>()
+    factory.create<GameObjectHandle>()
            .withMesh<Cube>()
            .withMaterial({.color = Colors::Blue})
            .inScene(mainScene)
@@ -100,7 +108,6 @@ int main() {
     // +-----------------------
     // | Instanced Rendering
     // +-----------------------
-
     auto CubeMaterial = gameWorld.add<MaterialHandle>();
     CubeMaterial.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Red);
 
@@ -109,8 +116,7 @@ int main() {
 
     for (int x = -OBJECT_COUNT / 2; x < OBJECT_COUNT / 2; x += OBJECT_DISTANCE) {
         for (int y = -OBJECT_COUNT / 2; y < OBJECT_COUNT / 2; y += OBJECT_DISTANCE) {
-
-            (void)factory.create<GameObjectHandle>()
+            factory.create<GameObjectHandle>()
                 .setPosition<Local>({static_cast<float>(x), static_cast<float>(y), 0.0F})
                 .setVelocity<Intent>(randomVec3f(x * y).withZ(0.0F).normalize())
                 .withMesh<Triangle>()
@@ -132,15 +138,19 @@ int main() {
     framePacer.setTargetFps(0.0F);
     FrameTiming frameTiming{};
 
+    auto* imguiRuntimeContext = new ImGuiRuntimeContext<DefaultRenderHandles>();
+
     auto* menu = new MainMenuWidget();
     auto* fpsWidget = new FpsWidget(&fpsMetrics, &framePacer);
     auto* logWidget = new LogWidget();
+    auto* objectBrowserWidget = new EcsBrowserWidget<DefaultRenderHandles>(*imguiRuntimeContext);
 
-    auto* cameraWidget = new CameraWidget<DefaultRenderHandles>(gameWorld);
+    auto* cameraWidget = new CameraWidget<DefaultRenderHandles>(*imguiRuntimeContext);
 
     imguiOverlay.addWidget(menu);
     imguiOverlay.addWidget(fpsWidget);
     imguiOverlay.addWidget(logWidget);
+    imguiOverlay.addWidget(objectBrowserWidget);
     imguiOverlay.addWidget(cameraWidget);
 
     // ----------------------------------------
@@ -148,7 +158,6 @@ int main() {
     // ----------------------------------------
     LogManager::getInstance().enableLogging(true);
     LogManager::getInstance().enableSink<ImGuiLogSink>(logWidget);
-    LogManager::getInstance().enableSink<helios::core::log::ConsoleSink>(); // TEMP DIAGNOSTIC
 
     // ========================================
     // Initialization of GameWorld and Game Loop
