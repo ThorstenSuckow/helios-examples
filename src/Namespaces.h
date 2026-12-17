@@ -34,6 +34,7 @@ using namespace helios::engine::rendering::mesh::components;
 using namespace helios::engine::rendering::mesh::systems;
 
 // Input
+using namespace helios::engine;
 using namespace helios::engine::input;
 using namespace helios::engine::input::gamepad;
 using namespace helios::engine::input::types;

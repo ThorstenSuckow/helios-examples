@@ -140,9 +140,9 @@ using DefaultRenderManager =
     helios::engine::rendering::RenderManager<DefaultRenderHandles, ParticleHandle, GameObjectHandle>;
 using DefaultTextureUploadManager = helios::opengl::OpenGLTextureUploadManager<TextureHandle>;
 using DefaultMeshUploadManager = helios::opengl::OpenGLMeshUploadManager<MeshHandle, DefaultRenderHandles>;
-using DefaultRenderTargetManager = helios::opengl::OpenGLRenderTargetManager<RenderTargetHandle>;
+using DefaultRenderTargetManager = helios::opengl::OpenGLRenderTargetManager<DefaultRenderHandles>;
 using DefaultAssignRenderTargetIdSystem =
-    helios::opengl::systems::OpenGLAssignRenderTargetIdSystem<WindowHandle, DefaultRenderHandles>;
+    helios::opengl::systems::OpenGLAssignRenderTargetIdSystem<DefaultRenderHandles>;
 using DefaultShaderCompileManager = helios::opengl::OpenGLShaderCompileManager<ShaderHandle>;
 
 using DefaultWarmupDoneSystem = platform::lifecycle::systems::WarmupDoneSystem<DefaultRenderHandles>;

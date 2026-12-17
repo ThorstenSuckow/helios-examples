@@ -57,38 +57,39 @@ int main() {
         .enforceAspectRatio(WINDOW_ASPECT_RATIO_NUMER, WINDOW_ASPECT_RATIO_DENOM)
         .enableVSync(ENABLE_VSYNC);
 
-    auto mainScene = factory.createScene();
 
-    auto cameraTop = mainScene.addPerspectiveCamera(
+    auto renderTarget = factory.from(mainWindow);
+    auto renderScene = factory.createScene();
+    auto cameraTop = renderScene.addPerspectiveCamera(
             radians(90.0F),
             WINDOW_ASPECT_RATIO_NUMER / (.5f * WINDOW_ASPECT_RATIO_DENOM)
         )
         .setPosition<Local>({0.0F, 0.0F, -50.0F});
 
-    mainScene.addPerspectiveCamera(
+    renderScene.addPerspectiveCamera(
             radians(90.0F),
             WINDOW_ASPECT_RATIO_NUMER / (.5f * WINDOW_ASPECT_RATIO_DENOM)
         )
         .setPosition<Local>({0.0F, 0.0F, -50.0F});
 
-    auto cameraBottom = mainScene.addPerspectiveCamera(
+    auto cameraBottom = renderScene.addPerspectiveCamera(
             radians(90.0F),
             WINDOW_ASPECT_RATIO_NUMER / (.5f * WINDOW_ASPECT_RATIO_DENOM)
         )
         .setPosition<Local>({0.0F, 0.0F, -110.0F});
 
-    auto viewportTop = mainWindow.addViewport(
+    auto viewportTop = renderTarget.addViewport(
             {0.0F, .5f, 1.0F, 0.5F}
         )
         .setBackgroundColor(Colors::LightGray)
-        .render(mainScene)
+        .render(renderScene)
         .with(cameraTop);
 
-    mainWindow.addViewport(
+    renderTarget.addViewport(
             {0.0F, .0f, 1.0F, 0.5F}
         )
         .setBackgroundColor(Colors::Gray)
-        .render(mainScene)
+        .render(renderScene)
         .with(cameraBottom);
 
 
@@ -98,7 +99,7 @@ int main() {
     factory.create<GameObjectHandle>()
            .withMesh<Cube>()
            .withMaterial({.color = Colors::Blue})
-           .inScene(mainScene)
+           .inScene(renderScene)
            .makeRenderable();
 
     // +-----------------------
@@ -118,11 +119,29 @@ int main() {
                 .withMesh<Triangle>()
                 .withMaterial(CubeMaterial)
                 .withMotion()
-                .inScene(mainScene)
+                .inScene(renderScene)
                 .makeRenderable(true);
         }
     }
 
+    auto windowScene = factory.createScene();
+    auto windowCamera = windowScene.addPerspectiveCamera(
+           radians(90.0F),
+           WINDOW_ASPECT_RATIO_NUMER / WINDOW_ASPECT_RATIO_DENOM
+       )
+       .setPosition<Local>({0.0F, 0.0F, -50.0F});
+    mainWindow.addViewport(
+            {0.0F, 0.0F, 1.0F, 1.0F}
+        )
+        .setBackgroundColor(Colors::Black)
+        .render(windowScene)
+        .with(windowCamera);
+    factory.create<GameObjectHandle>()
+               .withMesh<Quad>()
+               .withMaterial({.color = Colors::Blue})
+               .withTexture(renderTarget)
+               .inScene(windowScene)
+               .makeRenderable();
 
     // ----------------------------------------
     // ImGui and Debug Tooling
@@ -153,7 +172,7 @@ int main() {
     // Logger Configuration
     // ----------------------------------------
     LogManager::getInstance().enableLogging(true);
-    LogManager::getInstance().enableSink<ImGuiLogSink>(logWidget);
+    //LogManager::getInstance().enableSink<ImGuiLogSink>(logWidget);
 
     // ========================================
     // Initialization of GameWorld and Game Loop
