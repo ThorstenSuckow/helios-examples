@@ -313,11 +313,16 @@ int main() {
             .add(
                 Sequential(
                     GLFWWindowCloseSystem<WindowHandle>(),
-                    WindowBasedShutdownSystem<WindowHandle>(),
                     ClearAllDirtySetsSystem(),
                     ImGuiOverlayRenderSystem(imguiOverlay),
-                    SwapBuffersSystem<WindowHandle>())
+                    SwapBuffersSystem<WindowHandle>()
+                )
             )
+        .endSchedule()
+
+        .beginSchedule(GameWorld::sessionState(EngineState::Running))
+        .startWith<DefaultGLFWPlatformManager>()
+            .add(WindowBasedShutdownSystem<WindowHandle>())
         .endWith<DefaultGLFWPlatformManager>()
 
         .beginSchedule(GameWorld::sessionState(EngineState::Shutdown))
