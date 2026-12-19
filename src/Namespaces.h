@@ -14,6 +14,7 @@ using namespace helios::engine::bootstrap;
 using namespace helios::opengl;
 
 // Rendering
+using namespace helios::rendering;
 using namespace helios::engine::rendering;
 using namespace helios::engine::rendering::mesh;
 using namespace helios::engine::rendering::shader;
