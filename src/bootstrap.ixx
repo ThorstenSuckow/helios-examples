@@ -92,6 +92,10 @@ using ParticleHandle = helios::ecs::common::types::EntityHandle<ParticleHandleDo
 struct CameraHandleDomain {};
 using CameraHandle = helios::ecs::common::types::EntityHandle<CameraHandleDomain>;
 
+struct RenderPassDomain {};
+using RenderPassHandle = helios::ecs::common::types::EntityHandle<RenderPassDomain>;
+
+
 template <typename... THandles>
 struct WorldFactory {
     static EntityWorld makeEcsWorld() {
@@ -103,7 +107,7 @@ struct WorldFactory {
     }
 };
 
-using DefaultRenderHandles = helios::engine::rendering::RenderHandles<
+using DefaultRenderHandles = helios::rendering::RenderHandles<
     RenderTargetHandle,
     ViewportHandle,
     SceneHandle,
@@ -113,7 +117,8 @@ using DefaultRenderHandles = helios::engine::rendering::RenderHandles<
     TextureHandle,
     MeshHandle,
     ShaderMappingHandle,
-    InstanceBufferLayoutHandle
+    InstanceBufferLayoutHandle,
+    RenderPassHandle
 >;
 
 using EngineWorldFactory = WorldFactory<
@@ -131,7 +136,8 @@ using EngineWorldFactory = WorldFactory<
     MaterialHandle,
     MeshHandle,
     ShaderMappingHandle,
-    InstanceBufferLayoutHandle
+    InstanceBufferLayoutHandle,
+    RenderPassHandle
 >;
 
 using DefaultTimerManager = helios::engine::runtime::timing::TimerManager;
@@ -166,7 +172,7 @@ using DefaultRenderPrototypeComponent =
     rendering::common::components::RenderPrototypeComponent<DefaultRenderHandles>;
 
 using DefaultRenderTargetBindingComponent =
-    helios::engine::rendering::common::components::RenderTargetBindingComponent<DefaultRenderHandles>;
+    helios::rendering::RenderTargetBindingComponent<DefaultRenderHandles>;
 
 using DefaultSceneBindingComponent =
     helios::engine::scene::components::SceneBindingComponent<DefaultRenderHandles>;

@@ -1,5 +1,6 @@
 #include <thread>
 #include <utility>
+#include <optional>
 
 import helios.core;
 import helios.ecs;
@@ -48,17 +49,30 @@ int main() {
     auto& gameLoop = engineRuntime->gameLoop;
     auto factory = helios::engine::factory::Factory<DefaultRenderHandles>(gameWorld.ecsWorld());
 
-    // ========================================
-    // Window, Scene, camera and Viewport Setup
-    // ========================================
+
     auto mainWindow = factory.createWindow<WindowHandle>(
         "helios - ECS Rendering Demo", SCREEN_WIDTH, SCREEN_HEIGHT
         )
         .enforceAspectRatio(WINDOW_ASPECT_RATIO_NUMER, WINDOW_ASPECT_RATIO_DENOM)
         .enableVSync(ENABLE_VSYNC);
 
+    auto geometryRenderTarget = factory.createRenderTargetFrom(mainWindow);
 
-    auto renderTarget = factory.from(mainWindow);
+    auto geometryRenderPass = factory.createRenderPass( geometryRenderTarget);
+    auto screenRenderPass = factory.createRenderPass<GameObjectHandle>(mainWindow, geometryRenderTarget);
+
+   gameWorld.registerManager<DefaultRenderManager>()
+        .scheduler()
+        .beginSchedule()
+            .add(geometryRenderPass.handle())
+            .add(screenRenderPass.handle())
+        .endSchedule();
+
+
+    // ========================================
+    // Window, Scene, camera and Viewport Setup
+    // ========================================
+
     auto renderScene = factory.createScene();
     auto cameraTop = renderScene.addPerspectiveCamera(
             radians(90.0F),
@@ -78,14 +92,14 @@ int main() {
         )
         .setPosition<Local>({0.0F, 0.0F, -110.0F});
 
-    auto viewportTop = renderTarget.addViewport(
+    auto viewportTop = geometryRenderTarget.addViewport(
             {0.0F, .5f, 1.0F, 0.5F}
         )
         .setBackgroundColor(Colors::LightGray)
         .render(renderScene)
         .with(cameraTop);
 
-    renderTarget.addViewport(
+    geometryRenderTarget.addViewport(
             {0.0F, .0f, 1.0F, 0.5F}
         )
         .setBackgroundColor(Colors::Gray)
@@ -100,16 +114,16 @@ int main() {
            .withMesh<Cube>()
            .withMaterial({.color = Colors::Blue})
            .inScene(renderScene)
-           .makeRenderable();
+           .makeRenderable(geometryRenderPass);
 
     // +-----------------------
     // | Instanced Rendering
     // +-----------------------
     auto CubeMaterial = gameWorld.add<MaterialHandle>();
-    CubeMaterial.add<ColorComponent>(helios::engine::rendering::common::types::Colors::Red);
+    CubeMaterial.add<ColorComponent>(Colors::Red);
 
     auto CubeMaterialOverride = gameWorld.add<MaterialHandle>();
-    CubeMaterialOverride.add<ColorComponent>(helios::engine::rendering::common::types::Colors::White);
+    CubeMaterialOverride.add<ColorComponent>(Colors::White);
 
     for (int x = -OBJECT_COUNT / 2; x < OBJECT_COUNT / 2; x += OBJECT_DISTANCE) {
         for (int y = -OBJECT_COUNT / 2; y < OBJECT_COUNT / 2; y += OBJECT_DISTANCE) {
@@ -120,28 +134,9 @@ int main() {
                 .withMaterial(CubeMaterial)
                 .withMotion()
                 .inScene(renderScene)
-                .makeRenderable(true);
+                .makeRenderable(geometryRenderPass, true);
         }
     }
-
-    auto windowScene = factory.createScene();
-    auto windowCamera = windowScene.addPerspectiveCamera(
-           radians(90.0F),
-           WINDOW_ASPECT_RATIO_NUMER / WINDOW_ASPECT_RATIO_DENOM
-       )
-       .setPosition<Local>({0.0F, 0.0F, -50.0F});
-    mainWindow.addViewport(
-            {0.0F, 0.0F, 1.0F, 1.0F}
-        )
-        .setBackgroundColor(Colors::Black)
-        .render(windowScene)
-        .with(windowCamera);
-    factory.create<GameObjectHandle>()
-               .withMesh<Quad>()
-               .withMaterial({.color = Colors::Blue})
-               .withTexture(renderTarget)
-               .inScene(windowScene)
-               .makeRenderable();
 
     // ----------------------------------------
     // ImGui and Debug Tooling
