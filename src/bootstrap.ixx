@@ -68,6 +68,9 @@ using ViewportHandle = helios::ecs::common::types::EntityHandle<ViewportHandleDo
 struct TextureHandleDomain {};
 using TextureHandle = helios::ecs::common::types::EntityHandle<TextureHandleDomain>;
 
+struct TextureSetHandleDomain {};
+using TextureSetHandle = helios::ecs::common::types::EntityHandle<TextureSetHandleDomain>;
+
 struct ShaderHandleDomain {};
 using ShaderHandle = helios::ecs::common::types::EntityHandle<ShaderHandleDomain>;
 
@@ -115,6 +118,7 @@ using DefaultRenderHandles = helios::rendering::RenderHandles<
     ShaderHandle,
     MaterialHandle,
     TextureHandle,
+    TextureSetHandle,
     MeshHandle,
     ShaderMappingHandle,
     InstanceBufferLayoutHandle,
@@ -132,6 +136,7 @@ using EngineWorldFactory = WorldFactory<
     CameraHandle,
     ViewportHandle,
     TextureHandle,
+    TextureSetHandle,
     ShaderHandle,
     MaterialHandle,
     MeshHandle,
